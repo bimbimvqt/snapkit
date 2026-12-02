@@ -56,7 +56,6 @@ export function registerKitMessages(){Object.assign(window.SnapkitMessages.trans
   "Clipboard access was denied. Allow access or use the desktop app.": "Chưa có quyền đọc clipboard. Cấp quyền hoặc dùng ứng dụng desktop.",
   "Turn a link or text into a QR image. Generated locally, with no tracking link.": "Tạo ảnh QR từ liên kết hoặc văn bản ngay trên máy, không qua liên kết theo dõi.",
   "Link or text": "Liên kết hoặc văn bản",
-  "Error correction": "Mức phục hồi mã",
   "Generate QR code": "Tạo mã QR",
   "Generated QR code": "Mã QR đã tạo",
   "Save QR image": "Lưu ảnh QR",
