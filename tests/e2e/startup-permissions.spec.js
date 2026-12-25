@@ -17,6 +17,6 @@ test('startup stays passive; opening Devices starts discovery and Setup checks t
 test('desktop SDK selection uses native dialog and preserves the value on cancel',async({page})=>{
  let apiCalls=0;await page.route('**/api/folders/pick',route=>{apiCalls++;return route.fulfill({json:{path:'/unexpected'}});});
  await page.addInitScript(()=>{let calls=0;window.snapkitDesktop={ready(){},setLanguage:async()=>{},pickFolder:async()=>({path:++calls===1?'/native/flutter':''})};});
- await page.goto('/?lang=en');await page.locator('[data-app-page="preferences"]').click();await page.locator('#browse-flutter-sdk').click();await expect(page.locator('#pref-flutter')).toHaveValue('/native/flutter');
+ await page.goto('/?lang=en');await page.locator('[data-app-page="setup"]').click();await page.locator('#browse-flutter-sdk').click();await expect(page.locator('#pref-flutter')).toHaveValue('/native/flutter');
  await page.locator('#browse-flutter-sdk').click();await expect(page.locator('#browse-flutter-sdk')).toBeEnabled();await expect(page.locator('#pref-flutter')).toHaveValue('/native/flutter');expect(apiCalls).toBe(0);
 });
