@@ -1,7 +1,13 @@
 'use strict';
 const $=id=>document.getElementById(id);let state=null,busy=false,feedbackTimer=null,fitFrame=null;
 function fit(){cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(()=>{if(!state||state.compact)return;const panel=$(state.mode+'-panel');window.snapkitMini.fit({mode:state.mode,height:Math.ceil(panel.offsetTop+panel.scrollHeight+1)});});}
-function clock(){if(!state)return;const seconds=state.focus.deadline?Math.max(0,Math.ceil((state.focus.deadline-Date.now())/1000)):state.focus.remaining;const time=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('timer').textContent=time;if(state.mode==='focus')$('mini-time').textContent=time;const vi=state.language==='vi',running=state.focus.deadline&&seconds>0;$('focus').textContent=running?(vi?'Tạm dừng':'Pause'):(vi?'Bắt đầu':'Start');$('status').textContent=running?(vi?'Đang tập trung':'Focusing'):seconds===0?(vi?'Đã hoàn thành':'Completed'):(vi?'Sẵn sàng tập trung':'Ready to focus');}
+let clockTimer;
+function clock(){
+ clearTimeout(clockTimer);
+ if(!state||state.mode!=='focus'||document.hidden)return;
+ const left=state.focus.deadline-Date.now();
+ if(left>0)clockTimer=setTimeout(clock,left%1000||1000);
+ const seconds=state.focus.deadline?Math.max(0,Math.ceil((state.focus.deadline-Date.now())/1000)):state.focus.remaining;const time=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('timer').textContent=time;if(state.mode==='focus')$('mini-time').textContent=time;const vi=state.language==='vi',running=state.focus.deadline&&seconds>0;$('focus').textContent=running?(vi?'Tạm dừng':'Pause'):(vi?'Bắt đầu':'Start');$('status').textContent=running?(vi?'Đang tập trung':'Focusing'):seconds===0?(vi?'Đã hoàn thành':'Completed'):(vi?'Sẵn sàng tập trung':'Ready to focus');}
 function render(value){
  state=value;const vi=state.language==='vi',task=state.task,mode=state.mode||'focus';
  for(const [key,color] of Object.entries(state.tokens||{}))document.documentElement.style.setProperty(key,color);
@@ -45,13 +51,10 @@ function render(value){
  }else $('mini-title').textContent=task?.title||'Focus Kit';
  const experience=state.experience;
  if(experience){
-  $('focus-world').dataset.space=state.theme?.scene||experience.space;$('focus-world').style.setProperty('--scene-color',state.theme?.background||'#234838');$('focus-plant').dataset.plant=experience.plant;
-  const minutes=Math.floor(experience.totalSeconds/60),growth=minutes%100;
-  $('focus-plant').dataset.stage=String(growth===0?0:growth<25?1:growth<60?2:3);
+  $('focus-world').dataset.space=state.theme?.scene||experience.space;$('focus-world').style.setProperty('--scene-color',state.theme?.background||'#234838');
   const names=vi?{forest:'Rừng yên',rain:'Ngày mưa',cafe:'Cà phê',night:'Đêm sao'}:{forest:'Forest',rain:'Rain',cafe:'Café',night:'Night'};
   $('mini-spaces').setAttribute('aria-label',vi?'Không gian của bạn':'Your space');
-  const signature=JSON.stringify([experience.themes,experience.space,vi]);if($('mini-spaces').dataset.signature!==signature){$('mini-spaces').dataset.signature=signature;$('mini-spaces').replaceChildren(...(experience.themes||[]).map(theme=>{const button=document.createElement('button');button.dataset.space=theme.id;button.textContent=names[theme.id]||theme.name;button.setAttribute('aria-pressed',String(theme.id===experience.space));button.addEventListener('click',()=>void action('space:'+theme.id));return button;}));}
-  $('garden-summary').textContent=vi?`${experience.completed} phiên · ${Math.floor(minutes/100)} cây · Thêm ${100-growth} phút để cây trưởng thành`:`${experience.completed} sessions · ${Math.floor(minutes/100)} trees · ${100-growth} min to grow a tree`;
+  const signature=JSON.stringify([experience.themes,experience.space,vi]);if($('mini-spaces').dataset.signature!==signature){$('mini-spaces').dataset.signature=signature;$('mini-spaces').replaceChildren(...(experience.themes||[]).map(theme=>{const button=document.createElement('button');button.dataset.space=theme.id;button.textContent=names[theme.id]&&({forest:'Quiet forest',rain:'Rainy day',cafe:'Cozy café',night:'Starry night'})[theme.id]===theme.name?names[theme.id]:theme.name;button.setAttribute('aria-pressed',String(theme.id===experience.space));button.addEventListener('click',()=>void action('space:'+theme.id));return button;}));}
  }
  clock();fit();
 }
@@ -59,7 +62,7 @@ async function action(name){if(busy)return;busy=true;if(state)render(state);try{
 for(const id of ['pin','compact','close','focus','open','clear','awake','copy','clipboard','text','qr','logs','devices','releases'])$(id).addEventListener('click',()=>void action(id));$('expand').addEventListener('click',()=>void action('compact'));
 for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>void action('mode:'+button.dataset.mode));
 $('modes').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const buttons=[...document.querySelectorAll('[data-mode]')],index=buttons.indexOf(document.activeElement);const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();void action('mode:'+buttons[next].dataset.mode);});
-window.snapkitMini.onState(render);window.snapkitMini.state().then(render).catch(()=>{$('error').textContent='Snapkit Mini unavailable';$('error').hidden=false;});setInterval(clock,1000);
+window.snapkitMini.onState(render);window.snapkitMini.state().then(render).catch(()=>{$('error').textContent='Snapkit Mini unavailable';$('error').hidden=false;});document.addEventListener('visibilitychange',clock);
 
 const sizeObserver=new ResizeObserver(fit);for(const panel of document.querySelectorAll('main,header,nav'))sizeObserver.observe(panel);document.fonts.ready.then(fit);
 

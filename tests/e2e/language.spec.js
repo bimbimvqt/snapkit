@@ -22,7 +22,7 @@ test('app switches language without losing search, workspace input or cached too
   await chooseLanguage(page, 'en');
   await expect(page.locator('#tool-checks')).toContainText('Ready');
   await expect(page.locator('#tool-checks')).not.toContainText('Sẵn sàng');
-  await page.locator('[data-app-page="preferences"]').click();
+  await page.locator('[data-app-page="setup"]').click();
   await page.locator('#pref-flutter').fill('/SDKs/My Flutter');
   await chooseLanguage(page, 'vi');
   await expect(page.locator('#pref-flutter')).toHaveValue('/SDKs/My Flutter');

@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { execFileSync } from 'node:child_process';
 import { buildSeoPages } from './build-seo-pages.js';
 import { teamPreview } from '../apps/agent/src/fixtures/team-preview.js';
 import { demoDevices, demoCatalog } from '../apps/agent/src/fixtures/demo.js';
@@ -12,6 +13,9 @@ await build({ configFile: path.join(root, 'apps/dashboard/vite.config.ts') });
 await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, 'demo'), { recursive: true });
 await cp(path.join(root, 'apps/website'), out, { recursive: true });
+// Keep historical direct download URLs available on every website deployment.
+await mkdir(path.join(out, 'downloads'), { recursive: true });
+execFileSync('python3', [path.join(root, 'scripts/package-ide-extension.py'), path.join(out, 'downloads/snapkit-debug-sync.vsix')], { stdio: 'inherit' });
 await buildSeoPages(out);
 for (const language of ['vi', 'en']) await writeFile(path.join(out, language === 'en' ? 'en/404.html' : '404.html'), notFoundPage({ language, base: process.env.SNAPKIT_PAGES_BASE || '/' }));
 await cp(path.join(root, 'packages/ui/i18n.js'), path.join(out, 'i18n.js'));

@@ -18,7 +18,7 @@ test('in-app update controls show progress, separate install action and cache fe
   await page.locator('#update-cancel').click(); await expect(page.locator('#update-download')).toBeVisible();
   await page.evaluate(() => window.snapkitDesktop.testReady()); await expect(page.locator('#update-install')).toBeVisible();
   await page.locator('#update-install').click(); await expect(page.locator('#update-detail')).toContainText('Finish builds');
-  await page.locator('[data-app-page="preferences"]').click();
+  await page.locator('[data-app-page="setup"]').click();
   await page.locator('#clear-app-cache').click(); await expect(page.locator('#toast-region')).toContainText('Temporary app cache cleared.');
   await page.locator('[data-app-page="updates"]').click();
   await page.evaluate(() => window.SnapkitI18n.setLanguage('vi')); await expect(page.locator('#update-install')).toHaveText('Khởi động lại và cài đặt');
@@ -90,7 +90,7 @@ test('dedicated Updates page shows background availability everywhere without fo
   await page.goto('/?lang=en');
   await expect(page.locator('#update-banner')).toBeVisible();await expect(page.locator('#update-banner')).toContainText('0.2.0 (27)');
   await expect(page.locator('#update-indicator')).toHaveCount(1);await expect(page.locator('#update-indicator')).toBeVisible();
-  await expect(page.locator('#panel-preferences #check-updates')).toHaveCount(0);
+  await expect(page.locator('#panel-setup #check-updates')).toHaveCount(0);
   await page.locator('#update-dismiss').click();await expect(page.locator('#update-banner')).toBeHidden();await expect(page.locator('#update-indicator')).toBeVisible();
   await page.evaluate(()=>window.snapkitDesktop.testUpdate({version:'0.2.0-beta.28'}));
   await expect(page.locator('#update-banner')).toBeVisible();

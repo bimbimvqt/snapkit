@@ -28,12 +28,15 @@ if(!process.versions.electron){
    for(let i=0;i<100;i++){try{ready=(await fetch(origin+'/api/health',{signal:AbortSignal.timeout(200)})).ok;}catch{}if(ready)break;await new Promise(resolve=>setTimeout(resolve,50));}
    assert.ok(ready,errors||'Agent did not start');
    const stream=await fetch(origin+'/api/events');assert.equal(stream.status,200);const reader=stream.body.getReader();await reader.read();
+   // Chromium can preconnect without ever sending HTTP headers.
+   const idle=require('node:net').connect(port,'127.0.0.1');
+   await new Promise((resolve,reject)=>{idle.once('connect',resolve);idle.once('error',reject);});
    const start=Date.now();let timer;
    try{
     const exited=new Promise(resolve=>agent.once('exit',resolve));agent.postMessage({type:'shutdown'});agent.postMessage({type:'shutdown'});
     const code=await Promise.race([exited,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Idle agent did not exit within 3 seconds: '+errors)),3000);})]);assert.equal(code,0,errors);
     console.log(`PASS: agent shutdown ${Date.now()-start}ms, event stream closed; same-port launch ${attempt+1}`);
-   }finally{clearTimeout(timer);await reader.cancel().catch(()=>{});}
+   }finally{clearTimeout(timer);idle.destroy();await reader.cancel().catch(()=>{});}
   }
   app.quit();
  }).catch(error=>{console.error(error);agent?.kill();app.exit(1);});

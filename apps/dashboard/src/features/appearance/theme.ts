@@ -5,7 +5,9 @@ const media = window.matchMedia('(prefers-color-scheme: light)');
 const valid = (value: unknown): value is Appearance => ['system', 'light', 'dark'].includes(String(value));
 let appearance: Appearance = 'system';
 try { const saved = localStorage.getItem('snapkit-theme'); if (valid(saved)) appearance = saved; } catch {}
+let appliedTheme = "";
 function applyPalette(){
+  appliedTheme = JSON.stringify(activeTheme(getFocusExperience()));
   const tokens=themeTokens(activeTheme(getFocusExperience()),document.documentElement.classList.contains('light'));
   for(const [key,color] of Object.entries(tokens)) document.documentElement.style.setProperty(key,color as string);
   document.documentElement.dataset.personalTheme=getFocusExperience().space;
@@ -25,4 +27,6 @@ export const getAppearance = () => appearance;
 media.addEventListener('change', () => { if (appearance === 'system') applyAppearance(appearance); });
 window.addEventListener('storage', event => { if (event.key === 'snapkit-theme') applyAppearance(valid(event.newValue) ? event.newValue : 'system'); });
 applyAppearance(appearance);
-subscribeFocusExperience(applyPalette);
+subscribeFocusExperience(() => {
+  if (JSON.stringify(activeTheme(getFocusExperience())) !== appliedTheme) applyPalette();
+});

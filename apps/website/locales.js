@@ -1,6 +1,25 @@
 window.SnapkitMessages = {
   "source": "vi",
   "translations": {
+"Một widget nhỏ.":"One small widget.",
+"Cả nhịp làm việc.":"Your whole workflow.",
+"Tập trung, debug và tiện ích hằng ngày. Luôn trong tầm tay, ngay cạnh công việc của bạn.":"Focus, debug and everyday tools. Always within reach, right beside your work.",
+"Khám phá chế độ Snapkit Mini":"Explore Snapkit Mini modes",
+"Một việc. Trọn tập trung.":"One task. Full focus.",
+"Ghim task, theo dõi tiêu chí hoàn thành và bắt đầu đồng hồ tập trung ngay trên widget.":"Pin a task, track acceptance criteria and start your focus timer right in the widget.",
+"Khám phá Focus Kit ↗":"Explore Focus Kit ↗",
+"Run, Hot reload, Hot restart và Stop trên thiết bị đã chọn. Chọn dev, prod hoặc profile tuỳ chỉnh ngay cạnh Run.":"Run, Hot reload, Hot restart and Stop on selected devices. Choose dev, prod or a custom profile beside Run.",
+"Build APK / IPA, lưu kết quả và mở Debug Console từ cùng một nơi.":"Build APK / IPA, save artifacts and open Debug Console from one place.",
+"Kết nối IDE với Debug Sync":"Connect your IDE with Debug Sync",
+"F5 giữ profile đang chọn trong IDE. Debug Console nhận output từ phiên debug IDE. Chưa debug thì chờ, không chạy log hệ thống thiết bị.":"F5 keeps the profile selected in your IDE. Debug Console shows IDE debug output and waits until a session starts.",
+"Tải Debug Sync 1.8.1 ↗":"Download Debug Sync 1.8.1 ↗",
+"Việc nhỏ, xử lý tại chỗ.":"Small tasks, handled here.",
+"Lấy lại văn bản vừa copy, mở Text Kit, tạo mã QR và giữ máy thức ngay từ Mini.":"Recover recent copies, open Text Kit, create QR codes and keep your computer awake from Mini.",
+"Clipboard chỉ lưu khi bạn bật. Lịch sử ở trên máy bạn.":"Clipboard capture is opt in. History stays on your computer.",
+"Khám phá bộ tiện ích ↗":"Explore everyday tools ↗",
+"Snapkit Mini: Debug và build với cấu hình chạy được chọn":"Snapkit Mini: Debug and build with a selected run configuration",
+"Snapkit Mini: task và đồng hồ tập trung":"Snapkit Mini: task and focus timer",
+"Snapkit Mini: clipboard và tiện ích hằng ngày":"Snapkit Mini: clipboard and everyday tools",
 "Văn bản, clipboard, QR và tập trung. Tiện ích gọn cho công việc mỗi ngày.":"Text, clipboard, QR codes and focus. Compact tools for your daily workflow.","JSON gọn. Văn bản sạch.":"Tidy JSON. Clean text.","Định dạng JSON, chuyển Base64, URL và tạo UUID ngay trên máy.":"Format JSON, convert Base64 and URLs, and generate UUIDs locally.","Mở Text Kit":"Open Text Kit","Ví dụ JSON đã định dạng":"Formatted JSON example","Thêm Focus Kit để giữ nhịp tập trung. Không cần kết nối dự án.":"Add Focus Kit to stay focused. No connected project required.",
 
 

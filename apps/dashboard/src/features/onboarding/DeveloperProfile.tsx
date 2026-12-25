@@ -73,7 +73,7 @@ function DeveloperProfile() {
 }
 export function mountDeveloperProfile() {
   const host = document.createElement('div'); document.body.append(host);
-  const preferences = document.createElement('div'); preferences.id = 'profile-preference-root'; document.querySelector('#panel-preferences .product-heading')!.after(preferences);
+  const preferences = document.createElement('div'); preferences.id = 'profile-preference-root'; document.querySelector('#panel-setup .product-heading')!.after(preferences);
   const backend = document.createElement('section'); backend.id = 'panel-backend'; backend.className = 'app-panel hidden'; backend.innerHTML = '<div id="backend-root"></div>'; document.querySelector('main')!.append(backend);
   const root = createRoot(host); root.render(<DeveloperProfile />);
   return () => { root.unmount(); host.remove(); preferences.remove(); backend.remove(); };

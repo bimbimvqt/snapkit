@@ -243,7 +243,7 @@ test('guided desktop dashboard explains setup, editor compatibility and the free
   await expect(page.locator('#plan-title')).toHaveText('Your plan');
   await expect(page.locator('.beta-banner')).toContainText('No automatic subscription');
   await expect(page.locator('#panel-plan button')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+  await page.getByRole('button', { name: 'Setup and tools', exact: true }).click();
   await page.locator('#pref-flutter').fill('/A Folder/Flutter');
   await page.locator('#save-preferences').click();
   await expect(page.locator('#preferences-result')).toContainText('Restart Snapkit');
@@ -320,7 +320,7 @@ test('SDK folder buttons select local folders, preserve inputs on cancel and exp
     await route.fulfill({ status: result.error ? 500 : 200, json: result });
   });
   await page.goto('/?lang=vi');
-  await page.locator('[data-app-page="preferences"]').click();
+  await page.locator('[data-app-page="setup"]').click();
   await page.locator('#browse-flutter-sdk').click();
   await expect(page.locator('#pref-flutter')).toHaveValue('/Tools/Flutter SDK');
   await expect(page.locator('#preferences-result')).toContainText('Lưu tùy chọn');
@@ -403,8 +403,8 @@ test('sidebar groups separate workspace, setup, account and support while retain
   await expect(page.locator('.sidebar-group')).toHaveCount(7);
   await expect(page.locator('.sidebar [data-app-page="kit"]')).toBeVisible();
   await expect(page.locator('#nav-setup')).toHaveText('SETUP');
-  await page.locator('.sidebar [data-app-page="preferences"]').click();
-  await expect(page.locator('#panel-preferences')).toBeVisible();
+  await page.locator('.sidebar [data-app-page="setup"]').click();
+  await expect(page.locator('#panel-setup')).toBeVisible();
   await page.locator('.sidebar [data-app-page="plan"]').click();
   await expect(page.locator('#panel-plan')).toBeVisible();
   await expect(page.locator('.sidebar [data-app-page].active')).toHaveCount(1);

@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url');
 const {debugSummary,debugControls}=require('./data.cjs');
 const {key,profileFor,buildView}=require('./build.cjs');
 const {completionTracker,saveArtifact}=require('./artifacts.cjs');
-async function installMini({app,BrowserWindow,Tray,Menu,nativeImage,screen,ipcMain,fromApp,getWindow,language,setDeadline,nativeTheme,origin,history,kit,Notification,dialog,shell}){
+async function installMini({app,powerMonitor,BrowserWindow,Tray,Menu,nativeImage,screen,ipcMain,fromApp,getWindow,language,setDeadline,nativeTheme,origin,history,kit,Notification,dialog,shell}){
  const completions=completionTracker(),notifications=new Set();let monitoring=false;
  let refreshTimer=null,refreshing=false,debugRefreshing=false,lastBounds=null,nextTask=0,nextDebug=0;
  let window=null,tray=null,compact=false,pinned=true,task=null,focus={remaining:1500,deadline:null};
@@ -23,7 +23,7 @@ async function installMini({app,BrowserWindow,Tray,Menu,nativeImage,screen,ipcMa
  let experience=null;
  const snapshot=()=>{const clipboard=history.state();return {focus,experience,theme:experience?activeTheme(experience):null,tokens:experience?themeTokens(activeTheme(experience),!nativeTheme.shouldUseDarkColors):{},task,compact,pinned,mode,debug,debugControls:debugControls(buildState,debugLaunch,runProfiles),quickBuild:buildSnapshot(),utility:mode==='utility'?{enabled:clipboard.enabled,item:clipboard.enabled&&clipboard.items[0]?{id:clipboard.items[0].id,text:clipboard.items[0].text.slice(0,500)}:null,count:clipboard.enabled?clipboard.items.length:0,awake:kit.state().awake,error:!!clipboard.error}:null,language:vi()?'vi':'en',dark:nativeTheme.shouldUseDarkColors};};
  const publish=()=>{if(window&&!window.isDestroyed())window.webContents.send('snapkit:mini-state',snapshot());};
- const focusStore=await require('../kit/focus-store.cjs').createFocusStore({app,setDeadline,onChange:value=>{experience=value;focus=value.timer;publish();getWindow()?.webContents.send('snapkit:focus-experience',value);getWindow()?.webContents.send('snapkit:mini-focus',focus);}});
+ const focusStore=await require('../kit/focus-store.cjs').createFocusStore({app,powerMonitor,setDeadline,onChange:value=>{experience=value;focus=value.timer;publish();getWindow()?.webContents.send('snapkit:focus-experience',value);getWindow()?.webContents.send('snapkit:mini-focus',focus);}});
  experience=focusStore.state();focus=experience.timer;
  ipcMain.handle('snapkit:focus-experience',(event,legacy)=>{if(!fromApp(event))throw Error('Invalid caller');return focusStore.migrate(legacy);});
  ipcMain.handle('snapkit:focus-action',(event,value)=>{if(!fromApp(event))throw Error('Invalid caller');return focusStore.action(value);});

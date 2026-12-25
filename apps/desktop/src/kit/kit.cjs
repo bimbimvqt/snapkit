@@ -20,16 +20,21 @@ function installKit({app,ipcMain,dialog,shell,globalShortcut,Notification,powerS
   if(!Notification.isSupported())return false;
   const vi=language()==='vi',minutes=Number.isFinite(focusSeconds)?focusSeconds/60:null;
   const notification=new Notification({title:vi?'Đã hoàn thành phiên tập trung':'Focus session complete',body:minutes?(vi?`Bạn đã hoàn thành ${minutes} phút tập trung. Nghỉ một chút nhé.`:`You completed ${minutes} minutes of focus. Time for a break.`):(vi?'Phiên tập trung đã kết thúc. Nghỉ một chút nhé.':'Your focus session has ended. Time for a break.'),silent:false});
-  notifications.add(notification);notification.on('close',()=>notifications.delete(notification));
+  const release=()=>notifications.delete(notification);
+  notifications.add(notification);notification.once('close',release);notification.once('failed',release);
   notification.on('click',()=>{const window=getWindow();if(window&&!window.isDestroyed()){if(window.isMinimized())window.restore();window.show();window.focus();window.webContents.send('snapkit:mini-navigate',{page:'kit',tool:'focus'});}});
-  notification.show();return true;
+  try{notification.show();return true;}catch{release();return false;}
  };
  const setFocusDeadline=(deadline,seconds)=>{
   if(deadline!==null&&(!Number.isFinite(deadline)||deadline<Date.now()-1000||deadline>Date.now()+86400000))throw Error('Invalid focus time');
   // The store may settle first after a delayed event loop or system wake.
   if(focusDeadline!==null&&focusDeadline<=Date.now())notifyFocusComplete();
   if(focusTimer)clearTimeout(focusTimer);focusTimer=null;focusDeadline=deadline;focusSeconds=seconds;
-  if(deadline!==null)focusTimer=setTimeout(()=>{focusTimer=null;focusDeadline=null;notifyFocusComplete();},Math.max(0,deadline-Date.now()));
+  if(deadline!==null)focusTimer=setTimeout(function finish(){
+   const left=deadline-Date.now();
+   if(left>0){focusTimer=setTimeout(finish,left);return;}
+   focusTimer=null;focusDeadline=null;notifyFocusComplete();
+  },Math.max(0,deadline-Date.now()));
   return true;
  };
  ipcMain.handle('snapkit:kit-focus',(event,deadline)=>{valid(event);return setFocusDeadline(deadline);});

@@ -7,13 +7,13 @@ export const presetThemes=[
 ];
 export const isPresetTheme=id=>presetThemes.some(theme=>theme.id===id);
 export function cleanTheme(value){
- if(!value||!/^custom-[a-f0-9-]{36}$/.test(value.id)||typeof value.name!=='string'||!value.name.trim()||value.name.trim().length>40||/[\u0000-\u001f]/.test(value.name)||!themeScenes.includes(value.scene)||!/^#[0-9a-f]{6}$/i.test(value.accent)||!/^#[0-9a-f]{6}$/i.test(value.background))throw Error('Invalid personal theme');
+ if(!value||!(isPresetTheme(value.id)||/^custom-[a-f0-9-]{36}$/.test(value.id))||typeof value.name!=='string'||!value.name.trim()||value.name.trim().length>40||/[\u0000-\u001f]/.test(value.name)||!themeScenes.includes(value.scene)||!/^#[0-9a-f]{6}$/i.test(value.accent)||!/^#[0-9a-f]{6}$/i.test(value.background))throw Error('Invalid personal theme');
  return {id:value.id,name:value.name.trim(),scene:value.scene,accent:value.accent.toLowerCase(),background:value.background.toLowerCase()};
 }
 export function restoreThemes(value){
- const custom=[];
- for(const item of Array.isArray(value)?value.slice(0,68):[]){try{const theme=cleanTheme(item);if(custom.length<64&&!custom.some(existing=>existing.id===theme.id))custom.push(theme);}catch{}}
- return [...presetThemes.map(theme=>({...theme})),...custom];
+ const themes=[];
+ for(const item of Array.isArray(value)?value.slice(0,68):[]){try{const theme=cleanTheme(item);if(!themes.some(existing=>existing.id===theme.id))themes.push(theme);}catch{}}
+ return themes.length?themes:presetThemes.map(theme=>({...theme}));
 }
 export const activeTheme=state=>(state.themes||presetThemes).find(theme=>theme.id===state.space)||presetThemes[0];
 const rgb=color=>[1,3,5].map(index=>Number.parseInt(color.slice(index,index+2),16));

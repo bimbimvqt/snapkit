@@ -91,7 +91,7 @@ async function start() {
   const miniHistory=process.env.SNAPKIT_SMOKE_TEST==='1'?{state:()=>({...miniClipboardFixture}),copy:async id=>{const item=miniClipboardFixture.items.find(item=>item.id===id);if(!item)throw Error('Invalid clipboard item');miniClipboardFixture.copied=item.text;return true;}}:everyday.history;
   const miniBuildNotifications=[],miniDownloads=[];
   const miniNative=process.env.SNAPKIT_SMOKE_TEST==='1'?{Notification:class {static isSupported(){return true;}constructor(options){this.options=options;}on(){}show(){miniBuildNotifications.push(this.options);}},dialog:{showSaveDialog:async()=>({filePath:path.join(app.getPath('userData'),'mini-artifact.ipa'),canceled:false})},shell:{showItemInFolder:file=>miniDownloads.push(file)}}:{Notification,dialog,shell};
-  mini=await require('./mini/mini.cjs').installMini({app,BrowserWindow,Tray,Menu,nativeImage,screen,ipcMain,fromApp,getWindow:()=>mainWindow,language:()=>desktopLanguage,setDeadline:kit.setFocusDeadline,nativeTheme,origin,history:miniHistory,kit,...miniNative});
+  mini=await require('./mini/mini.cjs').installMini({app,powerMonitor,BrowserWindow,Tray,Menu,nativeImage,screen,ipcMain,fromApp,getWindow:()=>mainWindow,language:()=>desktopLanguage,setDeadline:kit.setFocusDeadline,nativeTheme,origin,history:miniHistory,kit,...miniNative});
   ipcMain.handle('snapkit:team-notify', (event, data) => {
     if (!fromApp(event) || !data || typeof data.target?.userId !== 'string') throw new Error('Invalid caller');
     if (!Notification.isSupported()) throw new Error('Notifications are unavailable on this device.');
@@ -233,8 +233,8 @@ async function start() {
       const before=await window.snapkitMini.state();
       const customUI=before.theme?.name==='Smoke sunset'&&before.experience.space==='custom-00000000-0000-4000-8000-000000000001'&&document.getElementById('focus-world').dataset.space==='gradient'&&getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()===before.tokens['--accent'];
       await window.snapkitMini.action('space:rain');
-      const garden=await window.snapkitMini.state();
-      const gardenUI=garden.experience.space==='rain'&&document.getElementById('focus-world').dataset.space==='rain'&&document.querySelector('#mini-spaces [data-space=rain]').getAttribute('aria-pressed')==='true';
+      const themed=await window.snapkitMini.state();
+      const themeUI=themed.experience.space==='rain'&&document.getElementById('focus-world').dataset.space==='rain'&&document.querySelector('#mini-spaces [data-space=rain]').getAttribute('aria-pressed')==='true';
       await window.snapkitMini.action('space:forest');
       await window.snapkitMini.action('focus');
       const running=await window.snapkitMini.state();
@@ -264,7 +264,7 @@ async function start() {
       let invalid=false;try{await window.snapkitMini.action('invalid');}catch{invalid=true;}
       const modes=utilities.mode==='utility' && !utilities.utility.enabled && utilities.utility.item===null && toggled && noCopy && utilityCompact && debugMode;
 
-      const checks={customUI,gardenUI,modes,hasState:!!before,running:running.focus.deadline>Date.now(),paused:paused.focus.deadline===null,compact,unpinned,invalid,isolated:!window.snapkitDesktop};return {...checks,ok:Object.values(checks).every(Boolean),modeChecks:{utility:utilities.mode==='utility',clipboardDisabled:!utilities.utility.enabled,empty:utilities.utility.item===null,toggled,noCopy,utilityCompact,debugMode}};
+      const checks={customUI,themeUI,modes,hasState:!!before,running:running.focus.deadline>Date.now(),paused:paused.focus.deadline===null,compact,unpinned,invalid,isolated:!window.snapkitDesktop};return {...checks,ok:Object.values(checks).every(Boolean),modeChecks:{utility:utilities.mode==='utility',clipboardDisabled:!utilities.utility.enabled,empty:utilities.utility.item===null,toggled,noCopy,utilityCompact,debugMode}};
     })()`);
     await miniWindow.webContents.executeJavaScript("window.snapkitMini.action('mode:debug')");
     for(let attempt=0;attempt<40;attempt++){if(await miniWindow.webContents.executeJavaScript("window.snapkitMini.state().then(s=>s.quickBuild.canBuild)"))break;await new Promise(resolve=>setTimeout(resolve,100));}

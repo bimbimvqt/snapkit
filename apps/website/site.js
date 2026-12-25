@@ -107,7 +107,7 @@ async function choosePreview(key) {
   const epoch = ++previewEpoch;
   const language = window.SnapkitI18n.language;
   if (key !== 'debug') pauseDebugVideo();
-  const source = `assets/${key}${language === 'vi' ? '-vi' : ''}.webp?v=20261113-cleanup83`;
+  const source = `assets/${key}${language === 'vi' ? '-vi' : ''}.webp?v=20261116-mini95`;
   const figure = previewFigure; previewPending = true; updatePreviewLoading();
   try {
     const next = new Image(); next.src = key === 'debug' ? `assets/debug-sync/${language}.webp` : source; await next.decode();
@@ -269,7 +269,7 @@ void loadReviews();
 function updateVisualImages() {
   const suffix = window.SnapkitI18n.language === 'vi' ? '-vi' : '';
   for (const image of document.querySelectorAll('[data-visual-image]')) {
-    const stamp = image.dataset.visualImage === 'kit-mini-debug' ? '20261116-debug91' : '20261113-cleanup83';
+    const stamp = '20261116-mini95';
     const source = `assets/visual/${image.dataset.visualImage}${suffix}.webp?v=${stamp}`;
     if (image.getAttribute('src') !== source) image.src = source;
   }
@@ -277,12 +277,22 @@ function updateVisualImages() {
 document.addEventListener('snapkit:language', updateVisualImages);
 updateVisualImages();
 
-for(const button of document.querySelectorAll('[data-mini-view]'))button.addEventListener('click',()=>{
- const view=button.dataset.miniView;
+function selectMiniView(view) {
  if(!['focus','utility','debug'].includes(view))return;
  const image=document.getElementById('mini-feature-image');
  if(!image)return;
- image.dataset.visualImage=view==='focus'?'kit-mini':view==='utility'?'kit-mini-tools':`kit-mini-${view}`;
- for(const peer of document.querySelectorAll('[data-mini-view]'))peer.setAttribute('aria-pressed',String(peer===button));
+ image.dataset.visualImage=view==='focus'?'kit-mini':view==='utility'?'kit-mini-tools':'kit-mini-debug';
+ const alts={focus:'Snapkit Mini: task và đồng hồ tập trung',debug:'Snapkit Mini: Debug và build với cấu hình chạy được chọn',utility:'Snapkit Mini: clipboard và tiện ích hằng ngày'};
+ image.alt=window.SnapkitI18n.t(alts[view]);
+ for(const peer of document.querySelectorAll('[data-mini-view]')){
+  const selected=peer.dataset.miniView===view;
+  peer.setAttribute('aria-pressed',String(selected));
+  document.getElementById('mini-copy-'+peer.dataset.miniView).hidden=!selected;
+ }
  updateVisualImages();
-});
+}
+for(const button of document.querySelectorAll('[data-mini-view]'))button.addEventListener('click',()=>selectMiniView(button.dataset.miniView));
+function openMiniDebugLink(){if(location.hash==='#debug-controls'){selectMiniView('debug');}}
+window.addEventListener('hashchange',openMiniDebugLink);
+openMiniDebugLink();
+document.addEventListener('snapkit:language',()=>selectMiniView(document.querySelector('[data-mini-view][aria-pressed="true"]')?.dataset.miniView||'debug'));

@@ -592,13 +592,25 @@ const statusPoll = setInterval(() => {
 }, 2000);
 const poll = setInterval(() => { if (discoveryEnabled && (clients.size || Date.now() - lastRemoteActivity < 60000) && !demo) scan().catch(e => console.error(e.message)); }, 30000);
 let stopping;
-server.on('request',(_req,res)=>res.once('finish',()=>{if(stopping)server.closeIdleConnections();}));
+// HTTP idle cleanup can miss speculative TCP connections with no first request.
+const preconnections = new Set();
+server.on('connection', socket => {
+  preconnections.add(socket);
+  socket.once('close', () => preconnections.delete(socket));
+});
+server.on('request', (req, res) => {
+  preconnections.delete(req.socket);
+  res.once('finish', () => { if (stopping) server.closeIdleConnections(); });
+});
 function stop() {
   if(stopping)return stopping;
   stopping=(async()=>{
     // Stop accepting work before waiting for build/recording cleanup.
     clearInterval(poll);clearInterval(statusPoll);
     const closed=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+    for (const socket of preconnections) {
+      if (socket.bytesRead === 0) socket.destroy();
+    }
     // Attach the rejection handler immediately while cleanup is still running.
     const drained=closed.then(()=>null,error=>error);
     for(const res of clients){res.shouldKeepAlive=false;res.end();}clients.clear();

@@ -8,8 +8,8 @@ export interface DesktopKitState { startupAvailable:boolean; openAtLogin:boolean
 export type ClipboardSnapshot={enabled:boolean;error?:string;items:{id:string;text:string;at:number}[]};
 export type MiniFocus={remaining:number;deadline:number|null};
 export type PersonalTheme={id:string;name:string;scene:string;accent:string;background:string};
-export type FocusExperience={space:string;themes:PersonalTheme[];plant:string;completed:number;totalSeconds:number;sessionSeconds:number;timer:MiniFocus};
-export type FocusAction={type:'toggle'}|{type:'reset'|'duration';seconds:number}|{type:'space'|'plant';value:string}|{type:'theme:save';theme:PersonalTheme}|{type:'theme:delete';value:string};
+export type FocusExperience={space:string;themes:PersonalTheme[];sessionSeconds:number;timer:MiniFocus};
+export type FocusAction={type:'toggle'}|{type:'reset'|'duration';seconds:number}|{type:'space';value:string}|{type:'theme:save';theme:PersonalTheme}|{type:'theme:delete';value:string};
 export type MiniTask={id:string;userId:string;workspaceId:string;projectId:string;environment:string;title:string;project:string;done:number;total:number};
 export interface DesktopUpdates {
   pickFolder?: () => Promise<{path:string}>;

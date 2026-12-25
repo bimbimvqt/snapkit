@@ -29,7 +29,7 @@ test('onboarding selects React Native, persists on reload, and can change to Bac
   await expect(page.locator('body')).toHaveAttribute('data-framework', 'react-native');
   await page.reload(); await expect(page.locator('body')).toHaveAttribute('data-framework', 'react-native');
   await expect(modal).not.toBeVisible();
-  await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+  await page.getByRole('button', { name: 'Setup and tools', exact: true }).click();
   await expect(page.locator('#profile-preference-root')).toContainText('Frontend · React Native');
   await page.getByRole('button', { name: 'Change profile' }).click();
   await modal.getByRole('button', { name: 'Backend Services, APIs and infrastructure. Coming soon' }).click();
@@ -109,7 +109,7 @@ test('everyday users enter Kit without choosing a developer framework', async ({
   await expect(page.locator('#kit-root h1')).toHaveText('Your day. Your kit.');
   await page.reload();
   await expect(modal).not.toBeVisible();
-  await page.getByRole('button',{name:'Preferences',exact:true}).click();
+  await page.getByRole('button',{name:'Setup and tools',exact:true}).click();
   await expect(page.locator('#profile-preference-root')).toContainText('Everyday tools');
 });
 

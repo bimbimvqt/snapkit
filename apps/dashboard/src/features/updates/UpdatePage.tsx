@@ -31,6 +31,7 @@ function UpdatePage() {
   const transfer = state.transfer === 'delta' ? t('Downloading only changed data. Reusing {0} MB from this computer.', [mb(state.reused)]) : state.fallback ? t('Using the full package to complete this update.') : '';
   const technical = state.error ? '' : state.status === 'downloading' ? state.transfer === 'planning' ? t('Preparing a smaller update…') : `${state.percent || 0}% · ${mb(state.received)} / ${mb(state.size)} MB${transfer ? ' · ' + transfer : ''}` : state.status === 'ready' && state.transfer === 'delta' ? t('Smart update ready. Downloaded {0} MB instead of {1} MB.', [mb(state.downloadSize), mb(state.fullSize)]) : '';
   useEffect(() => {
+    if (!bridge?.updateState) return;
     const refresh = () => { if (!document.hidden) void updateStore.refresh(); };
     refresh(); const timer = setInterval(refresh, 1000);
     for (const event of ['snapkit:page', 'visibilitychange']) document.addEventListener(event, refresh);

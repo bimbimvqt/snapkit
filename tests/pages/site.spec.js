@@ -11,7 +11,7 @@ test('Pages works under a project prefix and preview never calls local APIs', as
   await expect(page.getByRole('heading', { name: /Debug nhiều thiết bị.*Ngay từ editor của bạn/ })).toBeVisible();
   await expect(page.locator('#debug-video')).toBeVisible();
   await page.getByRole('button', { name: 'Kiểm tra công cụ' }).click();
-  await expect(page.locator('#app-preview')).toHaveAttribute('src', 'assets/setup-vi.webp?v=20261113-cleanup83');
+  await expect(page.locator('#app-preview')).toHaveAttribute('src', 'assets/setup-vi.webp?v=20261116-mini95');
   await expect(page.getByRole('contentinfo')).toContainText('Tải ứng dụng');
   await page.goto('demo/?lang=en');
   await expect(page.locator('#server-status')).toHaveText('Static preview · sample data');
@@ -102,7 +102,7 @@ test('landing switches EN/VN, keeps preview and links, and remembers the languag
   await page.getByRole('button', { name: 'Setup & tools', exact: true }).click();
   await chooseLanguage(page, 'vi');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Debug nhiều thiết bị.');
-  await expect(page.locator('#app-preview')).toHaveAttribute('src', 'assets/setup-vi.webp?v=20261113-cleanup83');
+  await expect(page.locator('#app-preview')).toHaveAttribute('src', 'assets/setup-vi.webp?v=20261116-mini95');
   expect(await page.locator('.download-button').evaluateAll(links => links.map(link => link.href))).toEqual(downloads);
   await page.goto('./');
   await expect(page.locator('[data-language-select]')).toHaveAttribute('data-language-current', 'vi');
@@ -133,7 +133,7 @@ test('current workflows and app gallery work in both languages with keyboard nav
     await chooseLanguage(page,language);
     for(const key of ['devices','setup','captures','releases']) {
       await page.locator(`[data-preview="${key}"]`).click();
-      await expect(page.locator('#app-preview')).toHaveAttribute('src',`assets/${key}${language==='vi'?'-vi':''}.webp?v=20261113-cleanup83`);
+      await expect(page.locator('#app-preview')).toHaveAttribute('src',`assets/${key}${language==='vi'?'-vi':''}.webp?v=20261116-mini95`);
       await expect.poll(()=>page.locator('#app-preview').evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
     }
     for(const width of [375,768,1024,1440]) {
@@ -197,7 +197,7 @@ test('Teams gallery opens a read-only showcase without account data or network A
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto('./?lang=en');
  await page.locator('[data-preview=teams]').click();
- await expect(page.locator('#app-preview')).toHaveAttribute('src','assets/teams.webp?v=20261113-cleanup83');
+ await expect(page.locator('#app-preview')).toHaveAttribute('src','assets/teams.webp?v=20261116-mini95');
  await expect(page.locator('#preview-caption')).toContainText('fictional sample data');
  await expect(page.locator('#preview-demo-link')).toHaveAttribute('href','demo/?product=teams');
  // The gallery CTA opens the interactive preview; documentation can be linked elsewhere.
@@ -266,7 +266,7 @@ test('Flutter workspace sample explains all 11 teammates, project layers and the
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
   await chooseLanguage(page,'vi');
-  await expect(page.locator('.hero-screen img')).toHaveAttribute('src','assets/visual/devices-vi.webp?v=20261113-cleanup83');
+  await expect(page.locator('.hero-screen img')).toHaveAttribute('src','assets/visual/devices-vi.webp?v=20261116-mini95');
 });
 
 test('task filters never leave an unrelated detail beside an empty board',async({page})=>{
@@ -308,6 +308,6 @@ test('kit gallery keeps artwork and action rows aligned with no empty stretched 
  }
 });
 
-test('floating widget preview uses real app images and identifies desktop availability in both languages',async({page})=>{for(const [route,heading] of [['','Luôn trong tầm mắt.'],['en/','Always in sight.']]){await page.goto(route);const section=page.locator('#mini-widget');await section.scrollIntoViewIfNeeded();await expect(section).toContainText(heading);await expect(section.locator('img')).toHaveJSProperty('complete',true);await expect.poll(()=>section.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);for(const width of [375,768,1440]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}}});
+test('floating widget preview uses real app images and identifies desktop availability in both languages',async({page})=>{for(const [route,heading] of [['','Cả nhịp làm việc.'],['en/','Your whole workflow.']]){await page.goto(route);const section=page.locator('#mini-widget');await section.scrollIntoViewIfNeeded();await expect(section).toContainText(heading);await expect(section.locator('img')).toHaveJSProperty('complete',true);await expect.poll(()=>section.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);for(const width of [375,768,1440]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}}});
 
 test('Mini modes switch localized previews and retired tools stay absent',async({page})=>{for(const route of ['./','en/']){await page.goto(route);const mini=page.locator('#mini-widget');await mini.scrollIntoViewIfNeeded();expect(await mini.locator('[data-mini-view]').evaluateAll(buttons=>buttons.map(button=>button.dataset.miniView))).toEqual(['focus','debug','utility']);const art=mini.locator('figure'),image=mini.locator('#mini-feature-image');const height=(await art.boundingBox()).height;for(const mode of ['utility','debug','focus']){await mini.locator('[data-mini-view='+mode+']').click();await image.evaluate(image=>image.decode());await expect(mini.locator('[data-mini-view='+mode+']')).toHaveAttribute('aria-pressed','true');expect((await art.boundingBox()).height).toBe(height);}const kit=page.locator('#everyday-kit');await kit.scrollIntoViewIfNeeded();for(const name of ['Snap Capture','File Kit','File Check','Image Kit'])await expect(kit).not.toContainText(name);await expect(kit.locator('[href*="tool=capture"],[href*="tool=rename"],[href*="tool=files"],[href*="tool=image"]')).toHaveCount(0);await page.setViewportSize({width:375,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.setViewportSize({width:1440,height:1000});}});

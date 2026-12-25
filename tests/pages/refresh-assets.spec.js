@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 
 test.use({colorScheme:'dark'});
 async function visual(page,key,language,locator){
+ await expect(page.locator('.toast')).toHaveCount(0);
  const directory='apps/website/assets/visual';await mkdir(directory,{recursive:true});
  const file=directory+'/'+key+(language==='vi'?'-vi':'')+'.png';
  await (locator||page).screenshot({path:file,animations:'disabled'});
@@ -54,5 +55,38 @@ test('refresh Teams showcase screenshots from fictional preview data', async ({p
  await visual(page,'teams',language);
  await copyFile(`apps/website/assets/visual/teams${language==='vi'?'-vi':''}.webp`,`apps/website/assets/teams${language==='vi'?'-vi':''}.webp`);
  await visual(page,'task-detail',language,page.locator('.teams-task-detail'));
+ }
+});
+
+test('refresh active everyday tools and notification previews',async({page})=>{
+ test.skip(process.env.SNAPKIT_REFRESH_WEBSITE !== '1','Explicit screenshot refresh only.');
+ await page.setViewportSize({width:1440,height:1020});
+ for(const language of ['en','vi']){
+  const vi=language==='vi';
+  for(const tool of ['text','clipboard','qr']){
+   await page.goto(`demo/?page=kit&tool=${tool}&lang=${language}`);
+   const card=page.locator('.kit-card').filter({has:page.locator('h2')}).first();
+   if(tool==='clipboard')await page.getByRole('button',{name:vi?'Thử mẫu':'Try sample',exact:true}).click();
+   if(tool==='qr'){
+    await page.getByRole('textbox',{name:vi?'Liên kết hoặc văn bản':'Link or text',exact:true}).fill('https://snapkit.vn');
+    await page.getByRole('button',{name:vi?'Tạo mã QR':'Generate QR code',exact:true}).click();
+    await expect(page.locator('.kit-qr-result img')).toBeVisible();
+   }
+   await visual(page,'kit-'+tool,language);
+   if(tool!=='text'){
+    await page.setViewportSize({width:tool==='qr'?824:1060,height:1020});
+    await visual(page,'kit-'+tool+'-detail',language,card);
+    await page.setViewportSize({width:1440,height:1020});
+   }
+   if(tool==='text'){
+    const suffix=vi?'-vi':'';
+    await page.screenshot({path:`apps/website/assets/kit${suffix}.png`,animations:'disabled'});
+    await copyFile(`apps/website/assets/visual/kit-text${suffix}.webp`,`apps/website/assets/kit${suffix}.webp`);
+   }
+  }
+  await page.goto(`demo/?product=teams&lang=${language}`);
+  await page.locator('.notification-trigger:visible').click();
+  await expect(page.locator('.notification-panel')).toBeVisible();
+  await visual(page,'notifications',language,page.locator('.notification-panel'));
  }
 });

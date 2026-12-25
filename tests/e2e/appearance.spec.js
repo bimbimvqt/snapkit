@@ -59,3 +59,31 @@ test('themes created in Appearance follow navigation and stay separate from ligh
  await page.evaluate(async()=>Promise.all(document.getAnimations().map(animation=>animation.finished.catch(()=>{}))));
  await page.screenshot({path:'/tmp/snapkit-personal-theme-app.png',animations:'disabled'});
 });
+
+test('Appearance has its own navigation; presets edit in place and stay deleted after reload',async({page})=>{
+ await page.goto('/?lang=en');
+ await expect(page.locator('.sidebar [data-app-page=preferences]')).toHaveCount(0);
+ await page.locator('#theme-toggle').click();
+ await expect(page.locator('#panel-appearance')).toBeVisible();
+ await expect(page.locator('#appearance-page-title')).toHaveText('Appearance');
+ await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-current','page');
+ await expect(page.locator('#breadcrumb-page')).toHaveText('Appearance');
+ await expect(page.locator('#panel-appearance #preferences-form')).toHaveCount(0);
+ await page.getByRole('button',{name:'Customize Quiet forest',exact:true}).click();
+ const dialog=page.getByRole('dialog');await expect(dialog.getByRole('combobox')).toHaveCount(0);
+ await dialog.getByLabel('Accent color',{exact:true}).fill('#ffbb77');await dialog.getByRole('button',{name:'Save and apply',exact:true}).click();
+ await expect(page.locator('#panel-appearance .theme-tile')).toHaveCount(4);
+ await page.getByRole('button',{name:'Delete theme Quiet forest',exact:true}).click();
+ await dialog.getByRole('button',{name:'Cancel',exact:true}).last().click();
+ await expect(page.getByRole('button',{name:'Quiet forest',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Delete theme Quiet forest',exact:true}).click();
+ await dialog.getByRole('button',{name:'Confirm deletion',exact:true}).click();
+ await page.reload();await page.locator('#theme-toggle').click();
+ await expect(page.getByRole('button',{name:'Quiet forest',exact:true})).toHaveCount(0);
+ await expect(page.locator('#panel-appearance .theme-tile')).toHaveCount(3);
+ await expect(page.getByRole('button',{name:'Rainy day',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.locator('[data-app-page=setup]').click();await expect(page.locator('#preferences-form')).toBeVisible();
+ await page.locator('#theme-toggle').click();await page.evaluate(()=>window.SnapkitI18n.setLanguage('vi'));
+ await expect(page.locator('#appearance-page-title')).toHaveText('Giao diện');await expect(page.locator('#breadcrumb-page')).toHaveText('Giao diện');
+ await page.screenshot({path:'/tmp/snapkit-appearance-navigation.png',animations:'disabled'});
+});
