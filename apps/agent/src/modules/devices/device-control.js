@@ -1,4 +1,6 @@
 import { run, launch, parseJsonOutput } from '../../infrastructure/process/cli.js';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const background = (name, args) => new Promise((resolve, reject) => {
@@ -6,13 +8,31 @@ const background = (name, args) => new Promise((resolve, reject) => {
   child.once('error', reject);
   child.once('spawn', () => { child.unref(); resolve(); });
 });
-export async function bootDevice(d) {
+
+async function simulatorState(id, execute) {
+  const list = parseJsonOutput(await execute('xcrun', ['simctl', 'list', 'devices', '--json']));
+  const current = Object.values(list.devices || {}).flat().find(item => item.udid === id);
+  if (!current) throw new Error('Simulator no longer exists. Refresh devices.');
+  return current;
+}
+
+export async function bootDevice(d, { execute = run } = {}) {
   const ios = d.platform === 'ios' && d.group === 'ios';
   const avd = d.platform === 'android' && d.group === 'android';
-  if (d.state === 'online') return { message: 'Device already online' };
+  if (!ios && d.state === 'online') return { message: 'Device already online' };
   if (ios) {
-    await run('xcrun', ['simctl', 'boot', d.id]);
-    await run('open', ['-a', 'Simulator', '--args', '-CurrentDeviceUDID', d.id]);
+    const developer = (await execute('xcode-select', ['-p'])).trim();
+    const hub = path.resolve(developer, '../Applications/DeviceHub.app');
+    const simulator = path.join(developer, 'Applications/Simulator.app');
+    const useHub = existsSync(hub);
+    if (!useHub && !existsSync(simulator)) throw new Error('Select an Xcode installation with Device Hub or Simulator.');
+    // A previous attempt may have booted the simulator without opening its window.
+    const current = await simulatorState(d.id, execute);
+    if (current.state === 'Shutdown') await execute('xcrun', ['simctl', 'boot', d.id]);
+    const args = useHub
+      ? ['-a', hub, 'devices://device/open?id=' + encodeURIComponent(d.id)]
+      : ['-a', simulator, '--args', '-CurrentDeviceUDID', d.id];
+    await execute('open', args);
   } else if (avd && d.avd) await background('emulator', ['-avd', d.avd]);
   else throw new Error('This device cannot be booted remotely');
   return { message: 'Boot requested. Refresh after the device finishes starting.' };
@@ -21,9 +41,7 @@ export async function bootDevice(d) {
 export async function shutdownDevice(d, { execute = run } = {}) {
   if (!canDeleteDevice(d)) throw new Error('Only simulators and emulators can be turned off. Disconnect physical devices manually.');
   if (d.platform === 'ios') {
-    const list = parseJsonOutput(await execute('xcrun', ['simctl', 'list', 'devices', '--json']));
-    const current = Object.values(list.devices || {}).flat().find(item => item.udid === d.id);
-    if (!current) throw new Error('Simulator no longer exists. Refresh devices.');
+    const current = await simulatorState(d.id, execute);
     if (current.state !== 'Shutdown') await execute('xcrun', ['simctl', 'shutdown', d.id], { timeout: 30000 });
   } else {
     const serials = (await execute('adb', ['devices'])).split(/\r?\n/).map(line => /^(emulator-\d+)\s+/.exec(line)?.[1]).filter(Boolean);
@@ -43,9 +61,7 @@ export function canDeleteDevice(d) {
 export async function deleteDevice(d, { execute = run, sleep = delay } = {}) {
   if (!canDeleteDevice(d)) throw new Error('Only registered iOS Simulators and Android AVDs can be deleted. Physical devices cannot be erased here.');
   if (d.platform === 'ios') {
-    const list = parseJsonOutput(await execute('xcrun', ['simctl', 'list', 'devices', '--json']));
-    const current = Object.values(list.devices || {}).flat().find(item => item.udid === d.id);
-    if (!current) throw new Error('Simulator no longer exists. Refresh devices.');
+    const current = await simulatorState(d.id, execute);
     if (current.state !== 'Shutdown') await execute('xcrun', ['simctl', 'shutdown', d.id]);
     await execute('xcrun', ['simctl', 'delete', d.id]);
   } else {
