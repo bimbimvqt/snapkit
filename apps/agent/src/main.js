@@ -383,13 +383,17 @@ app.post('/api/targets', async (req, res) => {
   if (savingIDE) return res.status(409).json({ error: 'Another IDE configuration update is running' });
   savingIDE = true;
   try {
-    const devices = await selectIDETargets(req.body, {
+    const { count, removing } = await selectIDETargets(req.body, {
+      currentIds: settings.targetIds,
       devices: snapshot.devices,
       validateProject: async targets => { if (!demo) { const workspace = await validateWorkspace(requireWorkspace()); if (targets.length) await validateBuild(workspace, settings); } },
       listSets: () => deviceTools.list(requireWorkspace()).sets,
       saveSelection: async selection => { Object.assign(settings, selection); await persist(); emit('settings', settings); }
     });
-    res.json({ settings, message: devices.length ? `${devices.length} device(s) selected. Press F5 or Run/Debug in your IDE with the Snapkit extension. Project files are unchanged.` : 'IDE device selection cleared' });
+    const message = !count ? 'IDE device selection cleared'
+      : removing ? 'IDE device selection updated'
+      : `${count} device(s) selected. Press F5 or Run/Debug in your IDE with the Snapkit extension. Project files are unchanged.`;
+    res.json({ settings, message });
   } finally { savingIDE = false; }
 });
 app.post('/api/ide/mode', async (req, res) => {

@@ -6,7 +6,7 @@ export function mergeDevices(flutter, simulators, avds, runningAvds = {}) {
   for (const [runtime, list] of Object.entries(simulators.devices || {})) for (const d of list) {
     if (d.isAvailable === false) continue;
     const f = flutter.find(f => f.id === d.udid);
-    devices.push({ id: d.udid, name: d.name, group: 'ios', platform: 'ios', state: d.state === 'Booted' ? 'online' : 'offline', os: runtime.split('.').at(-1).replace('iOS-', 'iOS ').replaceAll('-', '.'), flutterId: f?.id, ram: null, cpu: null, resolution: null });
+    devices.push({ id: d.udid, name: d.name, group: 'ios', platform: 'ios', state: d.state === 'Booted' ? 'online' : 'offline', os: (runtime.match(/iOS-\d+(?:-\d+)*/)?.[0] || runtime.split('.').at(-1)).replace('iOS-', 'iOS ').replaceAll('-', '.'), flutterId: f?.id, ram: null, cpu: null, resolution: null });
   }
   for (const avd of avds) {
     const f = flutter.find(f => runningAvds[f.id] === avd.id);

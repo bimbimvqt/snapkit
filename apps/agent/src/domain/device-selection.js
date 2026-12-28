@@ -1,6 +1,9 @@
 // Device selection policy is independent of HTTP, Electron, SDKs and persistence.
-export function readyTargets(ids, devices) {
+export function validateTargetIds(ids) {
   if (!Array.isArray(ids) || ids.length > 20 || ids.some(id => typeof id !== 'string') || new Set(ids).size !== ids.length) throw new Error('Select a list of unique device IDs');
+}
+export function readyTargets(ids, devices) {
+  validateTargetIds(ids);
   return ids.map(id => {
     const device = devices.find(item => item.id === id);
     if (!device) throw new Error('Device not found. Refresh the device list.');

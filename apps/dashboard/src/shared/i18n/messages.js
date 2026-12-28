@@ -756,6 +756,7 @@ window.SnapkitMessages = {
     "Demo IDE setup saved": "Đã lưu thiết lập IDE minh họa",
     "Antigravity debug setup saved. Select devices, then press F5 in your IDE.": "Đã lưu thiết lập debug Antigravity. Chọn thiết bị rồi nhấn F5 trong IDE.",
     "{0} device(s) selected. Press F5 or Run/Debug in your IDE with the Snapkit extension. Project files are unchanged.": "Đã chọn {0} thiết bị. Nhấn F5 hoặc Run/Debug trong IDE có extension Snapkit. Không thay đổi tệp dự án.",
+    "IDE device selection updated": "Đã cập nhật lựa chọn thiết bị IDE",
     "IDE device selection cleared": "Đã bỏ chọn thiết bị IDE",
     "IDE uses Dashboard targets when Snapkit is available": "IDE dùng thiết bị đã chọn khi Snapkit sẵn sàng",
     "IDE uses its normal debug configuration": "IDE dùng cấu hình debug thông thường",
